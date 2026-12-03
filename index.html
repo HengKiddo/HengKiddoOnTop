@@ -16,7 +16,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:radial-gradient(circle at 20% 10%,var(--bg2),transparent 45%),radial-gradient(circle at 85% 90%,var(--bg2),transparent 40%),var(--bg);color:var(--ink);font:17px/1.5 Fredoka,system-ui,sans-serif;overflow:hidden;display:grid;place-items:center;padding:16px}
+body{margin:0;background:radial-gradient(circle at 20% 10%,var(--bg2),transparent 45%),radial-gradient(circle at 85% 90%,var(--bg2),transparent 40%),var(--bg);color:var(--ink);font:17px/1.5 Fredoka,system-ui,sans-serif;overflow-x:hidden;display:grid;place-items:center;padding:16px;min-height:100%}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .float{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .float svg{position:absolute;bottom:-40px;opacity:.5;animation:up linear infinite}
@@ -38,6 +38,14 @@ button:focus-visible{outline:3px solid var(--berry);outline-offset:3px}
 .done h1{font-size:clamp(30px,8vw,46px)}
 .done p{margin:6px 0 0;color:var(--soft)}
 .won .ask{display:none}.won .done{display:block}
+.msg{margin-top:18px;text-align:start}
+.msg label{display:block;font-weight:600;margin-bottom:6px;color:var(--berry)}
+.msg textarea{width:100%;min-height:96px;resize:vertical;font:16px/1.4 Fredoka,sans-serif;color:var(--ink);background:light-dark(#fff,#2a0f1c);border:2px solid light-dark(#f3c3d4,#6a2a4a);border-radius:18px;padding:12px 14px}
+.msg textarea:focus{outline:none;border-color:var(--rose)}
+.msg .row{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.msg #send{background:var(--rose);color:#fff}
+.msg #send:disabled{opacity:.6;cursor:default}
+#status{font-size:15px;color:var(--soft)}
 .again{margin-top:20px;background:transparent;color:var(--berry);box-shadow:inset 0 0 0 2px var(--berry);font-size:15px;min-height:44px;padding:8px 20px}
 .tip{position:fixed;bottom:10px;left:0;right:0;text-align:center;font-size:13px;color:var(--soft);z-index:1;opacity:.8}
 @media(prefers-reduced-motion:reduce){.float svg,.bear.bounce{animation:none}}
@@ -80,6 +88,11 @@ button:focus-visible{outline:3px solid var(--berry);outline-offset:3px}
     <h1 id="yay">Yaaay! I love you!</h1>
     <p>You just made me the happiest person in the world.</p>
     <p>Best decision ever. No take-backs!</p>
+    <form class="msg" id="msg">
+      <label for="text">Leave me a little message</label>
+      <textarea id="text" maxlength="1000" placeholder="Write anything you want to tell me..."></textarea>
+      <div class="row"><button id="send" type="submit">Send to my love</button><span id="status" aria-live="polite"></span></div>
+    </form>
     <button class="again" id="again" type="button">Celebrate again</button>
   </section>
 </main>
@@ -196,6 +209,26 @@ yes.addEventListener('click',()=>{
   celebrate();
 });
 document.getElementById('again').addEventListener('click',celebrate);
+
+/* ---------- send messages to the owner's phone (ntfy.sh) ---------- */
+const TOPIC='hengkiddo-love-fa25143d';
+const who=()=>name||'She';
+function notify(title,body){
+  return fetch('https://ntfy.sh/'+TOPIC,{method:'POST',body,headers:{'Title':title,'Tags':'heart'}});
+}
+let told=false;
+yes.addEventListener('click',()=>{if(told)return;told=true;notify(who()+' said YES!','She clicked Yes after saying No '+n+' time'+(n===1?'':'s')+'.').catch(()=>{})});
+const form=document.getElementById('msg'),ta=document.getElementById('text'),send=document.getElementById('send'),st=document.getElementById('status');
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const t=ta.value.trim();
+  if(!t){st.textContent='Write something first';ta.focus();return}
+  send.disabled=true;st.textContent='Sending...';
+  notify('Message from '+who(),t).then(r=>{
+    if(!r.ok)throw 0;
+    st.textContent='Sent! He will read it soon';ta.value='';celebrate();
+  }).catch(()=>{st.textContent='Could not send. Check your internet and try again'}).finally(()=>{send.disabled=false});
+});
 }
 </script>
 </body>
