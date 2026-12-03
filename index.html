@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Be My Girlfriend?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, playful, shy-but-hopeful
+   IDEA: a handmade love-letter card with a little bear asking the big question
+   PICTURE: an original round bear hugging a big heart, mood changes with each "No"
+   COLOUR and TYPE: blush pink ground, rose + deep berry, gold sparkle; Pacifico for the question, Fredoka for the rest
+   LAYOUT: one centered card on one screen; bear, question, two buttons; celebration fills the whole screen */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3ec,#2a0f1c);--bg2:light-dark(#ffc2d6,#45182e);--card:light-dark(#fff8fb,#3a1427);--ink:light-dark(#5a1232,#ffe3ec);--rose:#ff4f8b;--berry:light-dark(#b8104f,#ff7aa8);--soft:light-dark(#8a4a64,#e9b3c7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(circle at 20% 10%,var(--bg2),transparent 45%),radial-gradient(circle at 85% 90%,var(--bg2),transparent 40%),var(--bg);color:var(--ink);font:17px/1.5 Fredoka,system-ui,sans-serif;overflow:hidden;display:grid;place-items:center;padding:16px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.float{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.float svg{position:absolute;bottom:-40px;opacity:.5;animation:up linear infinite}
+@keyframes up{to{transform:translateY(-115vh) rotate(25deg)}}
+.card{position:relative;z-index:2;width:min(460px,100%);background:var(--card);border-radius:32px;padding:clamp(22px,5vw,36px);text-align:center;box-shadow:0 20px 60px -20px #b8104f66,0 0 0 6px #ffffff40 inset}
+.bear{width:min(220px,58vw);height:auto;display:block;margin:0 auto 6px;transition:transform .3s}
+.bear.bounce{animation:bounce .5s}
+@keyframes bounce{40%{transform:translateY(-14px) scale(1.04)}}
+h1{font:400 clamp(28px,7vw,40px)/1.2 Pacifico,cursive;color:var(--berry);margin:6px 0 4px;text-wrap:balance}
+.sub{color:var(--soft);margin:0 0 22px;min-height:1.5em;font-size:16px}
+.btns{position:relative;display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;min-height:70px}
+button{font:600 18px Fredoka,sans-serif;border:0;border-radius:999px;min-height:48px;padding:10px 28px;cursor:pointer;transition:transform .2s,font-size .3s,padding .3s,background .2s}
+button:focus-visible{outline:3px solid var(--berry);outline-offset:3px}
+#yes{background:var(--rose);color:#fff;box-shadow:0 8px 20px -6px #ff4f8baa}
+#yes:hover{transform:scale(1.06);background:#ff3478}
+#no{background:light-dark(#f3dbe5,#5a2440);color:var(--ink)}
+#no.run{position:fixed;z-index:3;transition:left .25s,top .25s}
+.done{display:none}
+.done h1{font-size:clamp(30px,8vw,46px)}
+.done p{margin:6px 0 0;color:var(--soft)}
+.won .ask{display:none}.won .done{display:block}
+.again{margin-top:20px;background:transparent;color:var(--berry);box-shadow:inset 0 0 0 2px var(--berry);font-size:15px;min-height:44px;padding:8px 20px}
+.tip{position:fixed;bottom:10px;left:0;right:0;text-align:center;font-size:13px;color:var(--soft);z-index:1;opacity:.8}
+@media(prefers-reduced-motion:reduce){.float svg,.bear.bounce{animation:none}}
+</style>
+</head>
+<body>
+<div class="float" id="float"></div>
+<canvas id="fx"></canvas>
+
+<main class="card" id="card">
+  <svg class="bear" id="bear" viewBox="0 0 220 200" aria-hidden="true">
+    <ellipse cx="110" cy="190" rx="70" ry="8" fill="#b8104f" opacity=".12"/>
+    <circle cx="55" cy="48" r="24" fill="#c98b5e"/><circle cx="55" cy="48" r="12" fill="#f4c7a1"/>
+    <circle cx="165" cy="48" r="24" fill="#c98b5e"/><circle cx="165" cy="48" r="12" fill="#f4c7a1"/>
+    <ellipse cx="110" cy="150" rx="62" ry="42" fill="#c98b5e"/>
+    <circle cx="110" cy="88" r="62" fill="#d69a6b"/>
+    <ellipse cx="110" cy="108" rx="26" ry="20" fill="#f4c7a1"/>
+    <ellipse cx="110" cy="99" rx="9" ry="6" fill="#4a2414"/>
+    <g id="eyes" fill="#2b130b"><circle cx="86" cy="80" r="7"/><circle cx="134" cy="80" r="7"/><circle cx="88" cy="77" r="2.4" fill="#fff"/><circle cx="136" cy="77" r="2.4" fill="#fff"/></g>
+    <path id="mouth" d="M100 112 Q110 122 120 112" stroke="#4a2414" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="72" cy="100" rx="10" ry="6" fill="#ff7aa8" opacity=".6"/><ellipse cx="148" cy="100" rx="10" ry="6" fill="#ff7aa8" opacity=".6"/>
+    <g id="tear" opacity="0"><path d="M84 90 q-4 10 0 14 q4 -4 0 -14z" fill="#7cc8ff"/><path d="M136 90 q-4 10 0 14 q4 -4 0 -14z" fill="#7cc8ff"/></g>
+    <g id="heart" transform="translate(110 152)">
+      <path d="M0 22 C-40 -4 -34 -34 -14 -34 C-5 -34 0 -27 0 -22 C0 -27 5 -34 14 -34 C34 -34 40 -4 0 22z" fill="#ff4f8b" stroke="#b8104f" stroke-width="3"/>
+      <ellipse cx="-14" cy="-20" rx="6" ry="4" fill="#fff" opacity=".6"/>
+    </g>
+    <ellipse cx="66" cy="150" rx="16" ry="12" fill="#c98b5e"/><ellipse cx="154" cy="150" rx="16" ry="12" fill="#c98b5e"/>
+  </svg>
+
+  <section class="ask">
+    <h1 id="q">Will you be my girlfriend?</h1>
+    <p class="sub" id="sub">I promise lots of hugs, snacks and silly jokes</p>
+    <div class="btns">
+      <button id="yes" type="button">Yes</button>
+      <button id="no" type="button">No</button>
+    </div>
+  </section>
+
+  <section class="done" aria-live="polite">
+    <h1 id="yay">Yaaay! I love you!</h1>
+    <p>You just made me the happiest person in the world.</p>
+    <p>Best decision ever. No take-backs!</p>
+    <button class="again" id="again" type="button">Celebrate again</button>
+  </section>
+</main>
+<p class="tip" id="tip"></p>
+
+<script>
+{
+const card=document.getElementById('card'),yes=document.getElementById('yes'),no=document.getElementById('no');
+const q=document.getElementById('q'),sub=document.getElementById('sub'),bear=document.getElementById('bear');
+const mouth=document.getElementById('mouth'),tear=document.getElementById('tear'),yay=document.getElementById('yay');
+const tip=document.getElementById('tip');
+
+// Optional: put her name after # in the link, e.g. ...#Sophea
+const name=decodeURIComponent((location.hash||'').slice(1)).replace(/[^\p{L}\p{N} -]/gu,'').replace(/-/g,' ').trim();
+if(name){q.textContent=name+', will you be my girlfriend?';yay.textContent='Yaaay '+name+'! I love you!';}
+
+const pleas=[
+ ['Are you sure?','Think about it one more time...'],
+ ['Really really sure?','But I already told my mom about you'],
+ ['Please think again!','I will share my fries with you. ALL of them.'],
+ ['You are breaking my heart','The little bear is starting to cry...'],
+ ['Last chance to change your mind!','I will let you pick every movie, forever'],
+ ['Pretty please?','I will carry your bag and hold your hand'],
+ ['The No button is tired...','It does not want to be clicked anymore'],
+ ['Just press Yes already!','You know you want to']
+];
+let n=0,yesSize=18;
+
+function sad(level){
+  const d=Math.min(level,4);
+  mouth.setAttribute('d',d>0?`M100 ${118-d} Q110 ${108-d*2} 120 ${118-d}`:'M100 112 Q110 122 120 112');
+  tear.setAttribute('opacity',level>=3?'1':'0');
+  bear.classList.remove('bounce');void bear.offsetWidth;bear.classList.add('bounce');
+}
+
+function dodge(){
+  if(n<4)return;
+  no.classList.add('run');
+  const r=no.getBoundingClientRect(),W=innerWidth,H=innerHeight;
+  let x,y,t=0;
+  do{x=Math.random()*(W-r.width-20)+10;y=Math.random()*(H-r.height-20)+10;t++}
+  while(t<20&&Math.abs(x-r.left)<120&&Math.abs(y-r.top)<80);
+  no.style.left=x+'px';no.style.top=y+'px';
+}
+
+no.addEventListener('click',()=>{
+  const p=pleas[Math.min(n,pleas.length-1)];
+  q.textContent=(name&&n%3===0?name+', ':'')+p[0];sub.textContent=p[1];
+  n++;sad(n);
+  yesSize=Math.min(yesSize+6,52);
+  yes.style.fontSize=yesSize+'px';yes.style.padding=(10+n*3)+'px '+(28+n*6)+'px';
+  no.style.fontSize=Math.max(18-n*1.5,12)+'px';
+  const labels=['No','Hmm no?','Still no?','Are you sure?','No...?','Maybe?','Ok fine...?'];
+  no.textContent=labels[Math.min(n,labels.length-1)];
+  if(n>=4){tip.textContent='Hint: the right answer is the big pink one';dodge();}
+});
+no.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')dodge()});
+no.addEventListener('touchstart',e=>{if(n>=4){e.preventDefault();dodge();no.click();}},{passive:false});
+
+/* ---------- floating hearts background ---------- */
+const fl=document.getElementById('float');
+const heartSVG=(c,s)=>`<svg width="${s}" height="${s}" viewBox="-40 -36 80 60"><path d="M0 22 C-40 -4 -34 -34 -14 -34 C-5 -34 0 -27 0 -22 C0 -27 5 -34 14 -34 C34 -34 40 -4 0 22z" fill="${c}"/></svg>`;
+fl.innerHTML=Array.from({length:16},(_,i)=>heartSVG(['#ff7aa8','#ff4f8b','#ffb3cb'][i%3],14+Math.random()*22)).join('');
+[...fl.children].forEach(h=>{h.style.left=Math.random()*100+'vw';h.style.animationDuration=(9+Math.random()*10)+'s';h.style.animationDelay=(-Math.random()*15)+'s';});
+
+/* ---------- fireworks + flowers ---------- */
+const cv=document.getElementById('fx'),ctx=cv.getContext('2d');
+let W,H,parts=[],flowers=[],rockets=[],running=false,until=0;
+const resize=()=>{const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)};
+resize();addEventListener('resize',resize);
+const cols=['#ff4f8b','#ffd166','#ff7aa8','#ffffff','#c77dff','#7cc8ff','#ff9e5e'];
+const petalCols=['#ff7aa8','#ffb3cb','#ff4f8b','#fff0f5','#ffd166','#e05aa0'];
+
+function launch(){rockets.push({x:W*(.15+Math.random()*.7),y:H,vy:-(9+Math.random()*4),ty:H*(.15+Math.random()*.3),c:cols[Math.random()*cols.length|0]})}
+function burst(x,y,c){
+  const heart=Math.random()<.35,k=heart?60:80;
+  for(let i=0;i<k;i++){
+    let vx,vy;
+    if(heart){const t=i/k*Math.PI*2;vx=16*Math.sin(t)**3*.22;vy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*.22}
+    else{const a=Math.random()*Math.PI*2,s=Math.random()*5+1.5;vx=Math.cos(a)*s;vy=Math.sin(a)*s}
+    parts.push({x,y,vx,vy,life:1,c:Math.random()<.2?'#fff':c});
+  }
+}
+function flower(){flowers.push({x:Math.random()*W,y:-30,r:8+Math.random()*12,vy:1+Math.random()*1.8,sw:Math.random()*Math.PI*2,rot:Math.random()*6,vr:(Math.random()-.5)*.04,c:petalCols[Math.random()*petalCols.length|0],p:5+(Math.random()*2|0)})}
+function drawFlower(f){
+  ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rot);ctx.fillStyle=f.c;
+  for(let i=0;i<f.p;i++){ctx.rotate(Math.PI*2/f.p);ctx.beginPath();ctx.ellipse(0,f.r*.6,f.r*.38,f.r*.6,0,0,Math.PI*2);ctx.fill()}
+  ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(0,0,f.r*.3,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function tick(t){
+  ctx.clearRect(0,0,W,H);
+  const live=t<until;
+  if(live&&Math.random()<.06)launch();
+  if(live&&Math.random()<.35)flower();
+  rockets=rockets.filter(r=>{r.y+=r.vy;r.vy*=.99;ctx.fillStyle=r.c;ctx.beginPath();ctx.arc(r.x,r.y,3,0,7);ctx.fill();if(r.y<=r.ty){burst(r.x,r.y,r.c);return false}return true});
+  ctx.globalCompositeOperation='lighter';
+  parts=parts.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.vx*=.985;p.life-=.012;ctx.globalAlpha=Math.max(p.life,0);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,2.2,0,7);ctx.fill();return p.life>0});
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  flowers=flowers.filter(f=>{f.y+=f.vy;f.sw+=.03;f.x+=Math.sin(f.sw)*.8;f.rot+=f.vr;drawFlower(f);return f.y<H+40});
+  if(live||parts.length||flowers.length||rockets.length)requestAnimationFrame(tick);else running=false;
+}
+function celebrate(){
+  until=performance.now()+9000;
+  for(let i=0;i<4;i++)setTimeout(launch,i*250);
+  for(let i=0;i<25;i++)flower();
+  if(!running){running=true;requestAnimationFrame(tick)}
+}
+
+yes.addEventListener('click',()=>{
+  card.classList.add('won');no.classList.remove('run');no.style.cssText='';tip.textContent='';
+  mouth.setAttribute('d','M96 110 Q110 130 124 110');tear.setAttribute('opacity','0');
+  document.getElementById('eyes').innerHTML='<path d="M78 82 q8 -10 16 0" stroke="#2b130b" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M126 82 q8 -10 16 0" stroke="#2b130b" stroke-width="4" fill="none" stroke-linecap="round"/>';
+  bear.classList.remove('bounce');void bear.offsetWidth;bear.classList.add('bounce');
+  celebrate();
+});
+document.getElementById('again').addEventListener('click',celebrate);
+}
+</script>
+</body>
+</html>
